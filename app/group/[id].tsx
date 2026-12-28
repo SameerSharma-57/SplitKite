@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ActivityEntryList } from '@/components/ActivityEntryList';
 import { ExpenseRow } from '@/components/ExpenseRow';
@@ -112,6 +113,7 @@ function matchesExpenseDate(expenseDate: string, filter: ExpenseDateFilter): boo
 export default function GroupDetailScreen() {
   const { id, tab: initialTabParam } = useLocalSearchParams<{ id: string; tab?: string }>();
   const theme = useAppTheme();
+  const insets = useSafeAreaInsets();
   const { user } = useAuth();
 
   const initialTab: GroupTab =
@@ -573,7 +575,9 @@ export default function GroupDetailScreen() {
             tintColor={theme.primary}
           />
         }
-        contentContainerStyle={{ paddingBottom: activeTab === 'expenses' ? 96 : 32 }}>
+        contentContainerStyle={{
+          paddingBottom: activeTab === 'expenses' ? Math.max(96, insets.bottom + 88) : Math.max(32, insets.bottom + 20),
+        }}>
         {error ? (
           <View style={[styles.errBanner, { backgroundColor: theme.negativeSoft }]}>
             <Text style={{ color: theme.negative, fontSize: 13 }}>{error}</Text>
@@ -894,6 +898,7 @@ export default function GroupDetailScreen() {
             styles.fab,
             {
               backgroundColor: theme.primary,
+              bottom: Math.max(18, insets.bottom + 14),
               opacity: pressed ? 0.85 : 1,
             },
           ]}>

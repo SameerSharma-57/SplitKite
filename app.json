@@ -12,6 +12,7 @@
     },
     "android": {
       "package": "com.splitkite.app",
+      "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "backgroundColor": "#121212",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

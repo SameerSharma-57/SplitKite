@@ -1,4 +1,5 @@
 import { makeRedirectUri } from 'expo-auth-session';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 
@@ -32,12 +33,15 @@ function extractParamsFromUrl(rawUrl: string): Record<string, string> {
  * Returns `{ cancelled: true }` if the user dismisses the browser sheet without signing in.
  */
 export async function signInWithGoogle(): Promise<{ cancelled: boolean }> {
+  const isExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
   const redirectTo =
     Platform.OS === 'web'
       ? typeof window !== 'undefined'
         ? window.location.origin
         : ''
-      : makeRedirectUri({ scheme: 'splitkite', path: 'auth/callback' });
+      : isExpoGo
+        ? makeRedirectUri({ path: 'auth/callback' })
+        : makeRedirectUri({ scheme: 'splitkite', path: 'auth/callback' });
 
   if (Platform.OS === 'web') {
     const { error } = await supabase.auth.signInWithOAuth({

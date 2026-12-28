@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import React, { useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -9,14 +9,26 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   type TextInputProps,
   type ViewStyle,
   View,
 } from 'react-native';
 
 import { MAX_WEB_WIDTH, useAppTheme } from '@/constants/Theme';
+import { useKeyboardInset } from '@/hooks/useKeyboardInset';
 import { formatMinor } from '@/lib/currency';
 import type { CurrencyAmount } from '@/lib/types';
+
+export type MeasurableView = React.ComponentRef<typeof View>;
+type ScrollViewRef = React.ComponentRef<typeof ScrollView>;
+
+export interface KeyboardScrollContextValue {
+  onFieldFocus: (node: MeasurableView | null) => void;
+}
+
+export const KeyboardScrollContext = createContext<KeyboardScrollContextValue | null>(null);
 
 export function ScreenScroll({
   children,
@@ -28,17 +40,82 @@ export function ScreenScroll({
   contentContainerStyle?: ViewStyle;
 }) {
   const theme = useAppTheme();
+  const { isKeyboardVisible, keyboardHeight, keyboardTopY } = useKeyboardInset();
+
+  const scrollRef = useRef<ScrollViewRef>(null);
+  const scrollYRef = useRef(0);
+  const focusedRef = useRef<MeasurableView | null>(null);
+
+  const scrollNodeIntoView = useCallback(
+    (node: MeasurableView | null) => {
+      if (!node || !scrollRef.current || !isKeyboardVisible || Platform.OS === 'web') return;
+      node.measureInWindow((_x, y, _w, h) => {
+        const nodeBottom = y + h;
+        const targetLimit = keyboardTopY - 24;
+        const delta = nodeBottom - targetLimit;
+        if (delta > 0) {
+          scrollRef.current?.scrollTo({
+            y: Math.max(0, scrollYRef.current + delta),
+            animated: true,
+          });
+        } else if (y < 72) {
+          scrollRef.current?.scrollTo({
+            y: Math.max(0, scrollYRef.current + (y - 84)),
+            animated: true,
+          });
+        }
+      });
+    },
+    [isKeyboardVisible, keyboardTopY]
+  );
+
+  const handleFieldFocus = useCallback(
+    (node: MeasurableView | null) => {
+      focusedRef.current = node;
+      if (isKeyboardVisible) {
+        setTimeout(() => scrollNodeIntoView(node), 100);
+      }
+    },
+    [isKeyboardVisible, scrollNodeIntoView]
+  );
+
+  useEffect(() => {
+    if (isKeyboardVisible && focusedRef.current) {
+      const timer = setTimeout(() => scrollNodeIntoView(focusedRef.current), 180);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [isKeyboardVisible, keyboardHeight, scrollNodeIntoView]);
+
+  const handleScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    scrollYRef.current = e.nativeEvent.contentOffset.y;
+  }, []);
+
+  const baseBottom =
+    typeof contentContainerStyle?.paddingBottom === 'number'
+      ? contentContainerStyle.paddingBottom
+      : styles.scrollOuter.paddingBottom;
+  const effectiveBottom =
+    Platform.OS === 'web' || !isKeyboardVisible ? baseBottom : baseBottom + keyboardHeight + 28;
+
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: theme.bg }}
-      refreshControl={refreshControl}
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={[
-        styles.scrollOuter,
-        contentContainerStyle,
-      ]}>
-      <View style={styles.webInner}>{children}</View>
-    </ScrollView>
+    <KeyboardScrollContext.Provider value={{ onFieldFocus: handleFieldFocus }}>
+      <ScrollView
+        ref={scrollRef}
+        style={{ flex: 1, backgroundColor: theme.bg }}
+        refreshControl={refreshControl}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
+        contentContainerStyle={[
+          styles.scrollOuter,
+          contentContainerStyle,
+          { paddingBottom: effectiveBottom },
+        ]}>
+        <View style={styles.webInner}>{children}</View>
+      </ScrollView>
+    </KeyboardScrollContext.Provider>
   );
 }
 
@@ -128,15 +205,23 @@ export function Field({
   label,
   error,
   style,
+  onFocus,
   ...props
 }: TextInputProps & { label: string; error?: string | null }) {
   const theme = useAppTheme();
+  const keyboardScroll = useContext(KeyboardScrollContext);
+  const wrapRef = useRef<MeasurableView>(null);
+
   return (
-    <View style={{ marginBottom: 14 }}>
+    <View ref={wrapRef} collapsable={false} style={{ marginBottom: 14 }}>
       <Text style={[styles.fieldLabel, { color: theme.textMuted }]}>{label}</Text>
       <TextInput
         placeholderTextColor={theme.textMuted}
         {...props}
+        onFocus={(e) => {
+          keyboardScroll?.onFieldFocus(wrapRef.current);
+          onFocus?.(e);
+        }}
         style={[
           styles.input,
           {

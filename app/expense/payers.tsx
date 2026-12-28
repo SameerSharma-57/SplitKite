@@ -11,6 +11,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar, EmptyState, PrimaryButton } from '@/components/ui';
 import { MAX_WEB_WIDTH, useAppTheme } from '@/constants/Theme';
@@ -19,6 +20,7 @@ import { commitPayersDraft, getPayersDraft } from '@/lib/expenseDraft';
 
 export default function MultiplePayersScreen() {
   const theme = useAppTheme();
+  const insets = useSafeAreaInsets();
   const draft = getPayersDraft();
 
   const [payerInputs, setPayerInputs] = useState<Record<string, string>>(draft?.payerInputs ?? {});
@@ -160,7 +162,11 @@ export default function MultiplePayersScreen() {
       <View
         style={[
           styles.footer,
-          { backgroundColor: theme.surface, borderTopColor: theme.border },
+          {
+            backgroundColor: theme.surface,
+            borderTopColor: theme.border,
+            paddingBottom: Math.max(16, insets.bottom + 10),
+          },
         ]}>
         <View style={styles.webInner}>
           <View style={styles.footerInfo}>

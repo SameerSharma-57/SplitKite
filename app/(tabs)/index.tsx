@@ -2,7 +2,6 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useMemo, useState } from 'react';
 import {
-  Modal,
   Pressable,
   RefreshControl,
   StyleSheet,
@@ -10,6 +9,7 @@ import {
   View,
 } from 'react-native';
 
+import { KeyboardModalSheet } from '@/components/KeyboardModalSheet';
 import { SelectModal, type SelectOption } from '@/components/SelectModal';
 
 import {
@@ -338,120 +338,96 @@ export default function GroupsScreen() {
       </Pressable>
 
       {/* Create Group Modal */}
-      <Modal
+      <KeyboardModalSheet
         visible={createVisible}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setCreateVisible(false)}>
-        <View style={styles.modalBackdrop}>
-          <View style={[styles.modalSheet, { backgroundColor: theme.surface }]}>
-            <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, { color: theme.text }]}>Create a group</Text>
-              <Pressable onPress={() => setCreateVisible(false)}>
-                <Ionicons name="close" size={24} color={theme.textMuted} />
-              </Pressable>
-            </View>
+        title="Create a group"
+        onClose={() => setCreateVisible(false)}>
+        <Field
+          label="Group name"
+          value={newName}
+          onChangeText={setNewName}
+          placeholder="Goa Trip, Flat 4B..."
+        />
 
-            <Field
-              label="Group name"
-              value={newName}
-              onChangeText={setNewName}
-              placeholder="Goa Trip, Flat 4B..."
-            />
-
-            <Text style={[styles.fieldLabel, { color: theme.textMuted }]}>Type</Text>
-            <View style={styles.typeGrid}>
-              {GROUP_TYPES.map((t) => {
-                const active = t.id === newType;
-                return (
-                  <Pressable
-                    key={t.id}
-                    onPress={() => setNewType(t.id)}
-                    style={[
-                      styles.chip,
-                      {
-                        backgroundColor: active ? theme.primary : theme.surfaceAlt,
-                        borderColor: active ? theme.primary : theme.border,
-                      },
-                    ]}>
-                    <Ionicons
-                      name={t.icon as keyof typeof Ionicons.glyphMap}
-                      size={16}
-                      color={active ? theme.primaryText : theme.text}
-                    />
-                    <Text
-                      style={{
-                        color: active ? theme.primaryText : theme.text,
-                        fontWeight: '600',
-                        fontSize: 13,
-                      }}>
-                      {t.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-
-            <Text style={[styles.fieldLabel, { color: theme.textMuted }]}>Default currency</Text>
-            <Pressable
-              onPress={() => setCurrencyPickerOpen(true)}
-              style={({ pressed }) => [
-                styles.selectBtn,
-                {
-                  backgroundColor: theme.surfaceAlt,
-                  borderColor: theme.border,
-                  opacity: pressed ? 0.8 : 1,
-                },
-              ]}>
-              <Text style={{ color: theme.text, fontSize: 15, fontWeight: '600' }}>
-                {selectedCurrencyInfo.symbol.trim()} {selectedCurrencyInfo.code}{' '}
-                <Text style={{ color: theme.textMuted, fontWeight: '400', fontSize: 13 }}>
-                  · {selectedCurrencyInfo.name}
+        <Text style={[styles.fieldLabel, { color: theme.textMuted }]}>Type</Text>
+        <View style={styles.typeGrid}>
+          {GROUP_TYPES.map((t) => {
+            const active = t.id === newType;
+            return (
+              <Pressable
+                key={t.id}
+                onPress={() => setNewType(t.id)}
+                style={[
+                  styles.chip,
+                  {
+                    backgroundColor: active ? theme.primary : theme.surfaceAlt,
+                    borderColor: active ? theme.primary : theme.border,
+                  },
+                ]}>
+                <Ionicons
+                  name={t.icon as keyof typeof Ionicons.glyphMap}
+                  size={16}
+                  color={active ? theme.primaryText : theme.text}
+                />
+                <Text
+                  style={{
+                    color: active ? theme.primaryText : theme.text,
+                    fontWeight: '600',
+                    fontSize: 13,
+                  }}>
+                  {t.label}
                 </Text>
-              </Text>
-              <Ionicons name="chevron-down" size={18} color={theme.textMuted} />
-            </Pressable>
-
-            {formErr ? (
-              <Text style={{ color: theme.negative, fontSize: 13, marginBottom: 10 }}>{formErr}</Text>
-            ) : null}
-
-            <PrimaryButton title="Create group" onPress={handleCreateGroup} loading={submitting} />
-          </View>
+              </Pressable>
+            );
+          })}
         </View>
-      </Modal>
+
+        <Text style={[styles.fieldLabel, { color: theme.textMuted }]}>Default currency</Text>
+        <Pressable
+          onPress={() => setCurrencyPickerOpen(true)}
+          style={({ pressed }) => [
+            styles.selectBtn,
+            {
+              backgroundColor: theme.surfaceAlt,
+              borderColor: theme.border,
+              opacity: pressed ? 0.8 : 1,
+            },
+          ]}>
+          <Text style={{ color: theme.text, fontSize: 15, fontWeight: '600' }}>
+            {selectedCurrencyInfo.symbol.trim()} {selectedCurrencyInfo.code}{' '}
+            <Text style={{ color: theme.textMuted, fontWeight: '400', fontSize: 13 }}>
+              · {selectedCurrencyInfo.name}
+            </Text>
+          </Text>
+          <Ionicons name="chevron-down" size={18} color={theme.textMuted} />
+        </Pressable>
+
+        {formErr ? (
+          <Text style={{ color: theme.negative, fontSize: 13, marginBottom: 10 }}>{formErr}</Text>
+        ) : null}
+
+        <PrimaryButton title="Create group" onPress={handleCreateGroup} loading={submitting} />
+      </KeyboardModalSheet>
 
       {/* Join Group Modal */}
-      <Modal
+      <KeyboardModalSheet
         visible={joinVisible}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setJoinVisible(false)}>
-        <View style={styles.modalBackdrop}>
-          <View style={[styles.modalSheet, { backgroundColor: theme.surface }]}>
-            <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, { color: theme.text }]}>Join via invite code</Text>
-              <Pressable onPress={() => setJoinVisible(false)}>
-                <Ionicons name="close" size={24} color={theme.textMuted} />
-              </Pressable>
-            </View>
+        title="Join via invite code"
+        onClose={() => setJoinVisible(false)}>
+        <Field
+          label="8-character invite code"
+          value={inviteCode}
+          onChangeText={(t) => setInviteCode(t.toUpperCase())}
+          autoCapitalize="characters"
+          placeholder="A1B2C3D4"
+        />
 
-            <Field
-              label="8-character invite code"
-              value={inviteCode}
-              onChangeText={(t) => setInviteCode(t.toUpperCase())}
-              autoCapitalize="characters"
-              placeholder="A1B2C3D4"
-            />
+        {formErr ? (
+          <Text style={{ color: theme.negative, fontSize: 13, marginBottom: 10 }}>{formErr}</Text>
+        ) : null}
 
-            {formErr ? (
-              <Text style={{ color: theme.negative, fontSize: 13, marginBottom: 10 }}>{formErr}</Text>
-            ) : null}
-
-            <PrimaryButton title="Join group" onPress={handleJoinGroup} loading={submitting} />
-          </View>
-        </View>
-      </Modal>
+        <PrimaryButton title="Join group" onPress={handleJoinGroup} loading={submitting} />
+      </KeyboardModalSheet>
 
       {/* Default Currency Dropdown */}
       <SelectModal

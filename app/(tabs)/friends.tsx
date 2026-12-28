@@ -1,7 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useMemo, useState } from 'react';
-import { Modal, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+
+import { KeyboardModalSheet } from '@/components/KeyboardModalSheet';
 
 import {
   Avatar,
@@ -235,34 +237,23 @@ export default function FriendsScreen() {
         )}
       </ScreenScroll>
 
-      <Modal
+      <KeyboardModalSheet
         visible={addVisible}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setAddVisible(false)}>
-        <View style={styles.modalBackdrop}>
-          <View style={[styles.modalSheet, { backgroundColor: theme.surface }]}>
-            <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, { color: theme.text }]}>Add a friend</Text>
-              <Pressable onPress={() => setAddVisible(false)}>
-                <Ionicons name="close" size={24} color={theme.textMuted} />
-              </Pressable>
-            </View>
-            <Field
-              label="Friend's email"
-              value={email}
-              onChangeText={setEmail}
-              autoCapitalize="none"
-              keyboardType="email-address"
-              placeholder="friend@example.com"
-            />
-            {formErr ? (
-              <Text style={{ color: theme.negative, fontSize: 13, marginBottom: 10 }}>{formErr}</Text>
-            ) : null}
-            <PrimaryButton title="Add friend" onPress={handleAddFriend} loading={submitting} />
-          </View>
-        </View>
-      </Modal>
+        title="Add a friend"
+        onClose={() => setAddVisible(false)}>
+        <Field
+          label="Friend's email"
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          keyboardType="email-address"
+          placeholder="friend@example.com"
+        />
+        {formErr ? (
+          <Text style={{ color: theme.negative, fontSize: 13, marginBottom: 10 }}>{formErr}</Text>
+        ) : null}
+        <PrimaryButton title="Add friend" onPress={handleAddFriend} loading={submitting} />
+      </KeyboardModalSheet>
     </View>
   );
 }

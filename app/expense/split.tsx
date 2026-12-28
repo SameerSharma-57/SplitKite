@@ -11,6 +11,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar, EmptyState, PrimaryButton } from '@/components/ui';
 import { MAX_WEB_WIDTH, useAppTheme } from '@/constants/Theme';
@@ -50,6 +51,7 @@ const SPLIT_MODES: { id: EditableSplitType; shortLabel: string; heading: string;
 
 export default function AdjustSplitScreen() {
   const theme = useAppTheme();
+  const insets = useSafeAreaInsets();
   const draft = getSplitDraft();
 
   const [splitType, setSplitType] = useState<EditableSplitType>(draft?.splitType ?? 'equal');
@@ -375,7 +377,11 @@ export default function AdjustSplitScreen() {
       <View
         style={[
           styles.footer,
-          { backgroundColor: theme.surface, borderTopColor: theme.border },
+          {
+            backgroundColor: theme.surface,
+            borderTopColor: theme.border,
+            paddingBottom: Math.max(16, insets.bottom + 10),
+          },
         ]}>
         <View style={styles.webInner}>
           <View style={styles.footerInfo}>

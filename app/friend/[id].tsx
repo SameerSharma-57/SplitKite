@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ExpenseRow } from '@/components/ExpenseRow';
 import { Avatar, Card, EmptyState, ErrorState, LoadingState, ScreenScroll } from '@/components/ui';
@@ -25,6 +26,7 @@ function involvesUser(exp: Expense, userId: string): boolean {
 export default function FriendDetailScreen() {
   const { id, name: paramName } = useLocalSearchParams<{ id: string; name?: string }>();
   const theme = useAppTheme();
+  const insets = useSafeAreaInsets();
   const { user } = useAuth();
 
   const [friend, setFriend] = useState<Profile | null>(null);
@@ -179,7 +181,7 @@ export default function FriendDetailScreen() {
             tintColor={theme.primary}
           />
         }
-        contentContainerStyle={{ paddingBottom: 96 }}>
+        contentContainerStyle={{ paddingBottom: Math.max(96, insets.bottom + 88) }}>
         {error ? (
           <View style={[styles.errBanner, { backgroundColor: theme.negativeSoft }]}>
             <Text style={{ color: theme.negative, fontSize: 13 }}>{error}</Text>
@@ -376,6 +378,7 @@ export default function FriendDetailScreen() {
           styles.fab,
           {
             backgroundColor: theme.primary,
+            bottom: Math.max(18, insets.bottom + 14),
             opacity: pressed ? 0.85 : 1,
           },
         ]}>

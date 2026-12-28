@@ -13,6 +13,7 @@ import {
   View,
 } from 'react-native';
 
+import { KeyboardModalSheet } from '@/components/KeyboardModalSheet';
 import { SelectModal, type SelectOption } from '@/components/SelectModal';
 import { Avatar, Card, Field, PrimaryButton, ScreenScroll } from '@/components/ui';
 import { useAppTheme } from '@/constants/Theme';
@@ -585,36 +586,25 @@ export default function GroupSettingsScreen() {
       />
 
       {/* Add Member Modal */}
-      <Modal
+      <KeyboardModalSheet
         visible={memberModal}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setMemberModal(false)}>
-        <View style={styles.modalBackdrop}>
-          <View style={[styles.modalSheet, { backgroundColor: theme.surface }]}>
-            <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, { color: theme.text }]}>Add member</Text>
-              <Pressable onPress={() => setMemberModal(false)}>
-                <Ionicons name="close" size={24} color={theme.textMuted} />
-              </Pressable>
-            </View>
-            <Field
-              label="Registered email"
-              value={memberEmail}
-              onChangeText={setMemberEmail}
-              autoCapitalize="none"
-              keyboardType="email-address"
-              placeholder="roommate@example.com"
-            />
-            {memberErr ? (
-              <Text style={{ color: theme.negative, fontSize: 13, marginBottom: 10 }}>
-                {memberErr}
-              </Text>
-            ) : null}
-            <PrimaryButton title="Add to group" onPress={handleAddMember} loading={adding} />
-          </View>
-        </View>
-      </Modal>
+        title="Add member"
+        onClose={() => setMemberModal(false)}>
+        <Field
+          label="Registered email"
+          value={memberEmail}
+          onChangeText={setMemberEmail}
+          autoCapitalize="none"
+          keyboardType="email-address"
+          placeholder="roommate@example.com"
+        />
+        {memberErr ? (
+          <Text style={{ color: theme.negative, fontSize: 13, marginBottom: 10 }}>
+            {memberErr}
+          </Text>
+        ) : null}
+        <PrimaryButton title="Add to group" onPress={handleAddMember} loading={adding} />
+      </KeyboardModalSheet>
 
       {/* Lifecycle Confirmation Modal */}
       <Modal

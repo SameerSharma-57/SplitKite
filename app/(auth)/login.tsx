@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import {
   Image,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   StyleSheet,
@@ -13,6 +12,7 @@ import {
 } from 'react-native';
 
 import { GoogleSignInButton, OrDivider } from '@/components/GoogleSignInButton';
+import { KeyboardModalSheet } from '@/components/KeyboardModalSheet';
 import { Card, Field, PrimaryButton, ScreenScroll } from '@/components/ui';
 import { useAppTheme } from '@/constants/Theme';
 import { getFriendlyErrorMessage } from '@/lib/errors';
@@ -172,60 +172,46 @@ export default function LoginScreen() {
       </ScreenScroll>
 
       {/* Forgot Password Modal */}
-      <Modal
+      <KeyboardModalSheet
         visible={resetVisible}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setResetVisible(false)}>
-        <Pressable style={styles.modalBackdrop} onPress={() => setResetVisible(false)}>
-          <Pressable
-            style={[styles.modalSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}
-            onPress={(e) => e.stopPropagation()}>
-            <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, { color: theme.text }]}>Reset password</Text>
-              <Pressable onPress={() => setResetVisible(false)} hitSlop={8}>
-                <Ionicons name="close" size={24} color={theme.textMuted} />
-              </Pressable>
-            </View>
+        title="Reset password"
+        onClose={() => setResetVisible(false)}>
+        <Text style={{ color: theme.textMuted, fontSize: 14, lineHeight: 20, marginBottom: 14 }}>
+          Enter your account email and we'll send you a link to set a new password.
+        </Text>
 
-            <Text style={{ color: theme.textMuted, fontSize: 14, lineHeight: 20, marginBottom: 14 }}>
-              Enter your account email and we'll send you a link to set a new password.
+        <Field
+          label="Email"
+          value={resetEmail}
+          onChangeText={setResetEmail}
+          autoCapitalize="none"
+          autoComplete="email"
+          keyboardType="email-address"
+          placeholder="you@example.com"
+        />
+
+        {resetError ? (
+          <View style={[styles.banner, { backgroundColor: theme.negativeSoft }]}>
+            <Text style={{ color: theme.negative, fontSize: 13, fontWeight: '500' }}>
+              {resetError}
             </Text>
+          </View>
+        ) : null}
 
-            <Field
-              label="Email"
-              value={resetEmail}
-              onChangeText={setResetEmail}
-              autoCapitalize="none"
-              autoComplete="email"
-              keyboardType="email-address"
-              placeholder="you@example.com"
-            />
+        {resetSuccess ? (
+          <View style={[styles.banner, { backgroundColor: theme.positiveSoft }]}>
+            <Text style={{ color: theme.positive, fontSize: 13, fontWeight: '500' }}>
+              {resetSuccess}
+            </Text>
+          </View>
+        ) : null}
 
-            {resetError ? (
-              <View style={[styles.banner, { backgroundColor: theme.negativeSoft }]}>
-                <Text style={{ color: theme.negative, fontSize: 13, fontWeight: '500' }}>
-                  {resetError}
-                </Text>
-              </View>
-            ) : null}
-
-            {resetSuccess ? (
-              <View style={[styles.banner, { backgroundColor: theme.positiveSoft }]}>
-                <Text style={{ color: theme.positive, fontSize: 13, fontWeight: '500' }}>
-                  {resetSuccess}
-                </Text>
-              </View>
-            ) : null}
-
-            <PrimaryButton
-              title={resetSuccess ? 'Send again' : 'Send reset link'}
-              onPress={handleSendReset}
-              loading={resetLoading}
-            />
-          </Pressable>
-        </Pressable>
-      </Modal>
+        <PrimaryButton
+          title={resetSuccess ? 'Send again' : 'Send reset link'}
+          onPress={handleSendReset}
+          loading={resetLoading}
+        />
+      </KeyboardModalSheet>
     </KeyboardAvoidingView>
   );
 }
